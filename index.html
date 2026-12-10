@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Υπολογιστής Νυχτερινών & Αργιών ΔΕ Νοσηλευτών</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--line:#2c3d56;--txt:#edf4ff;--muted:#a9bad0;--accent:#39d5c5;--blue:#6ca8ff;--good:#5be0a1}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#09111e,#101d30);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:20px}.hero{padding:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(120deg,#172943,#122034);margin-bottom:16px}
+h1{font-size:clamp(22px,4vw,32px);margin:0 0 7px}.sub{color:var(--muted);line-height:1.5}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:13px;color:var(--muted)}
+input,select,button{font:inherit}input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#0d1727;color:var(--txt);min-width:0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{background:var(--panel2);border:1px solid var(--line);padding:14px;border-radius:13px}.metric small{display:block;color:var(--muted);margin-bottom:7px}.metric strong{font-size:clamp(19px,3vw,26px);font-variant-numeric:tabular-nums}
+.toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.toolbar .field{min-width:150px;flex:1}
+button{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);color:#06201e;font-weight:700;cursor:pointer}button.secondary{background:#263b57;color:var(--txt);border:1px solid var(--line)}button:hover{filter:brightness(1.08)}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:720px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-size:12px;color:var(--muted);font-weight:600}td input,td select{padding:8px;font-size:14px}
+.num{text-align:right;font-variant-numeric:tabular-nums}.tag{display:inline-block;padding:3px 7px;border-radius:7px;background:#203d52;color:#a8f4e7;font-size:11px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.totals{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.totals:last-child{border:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.holiday{accent-color:var(--accent);width:18px;height:18px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.metrics{grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}.panel{padding:13px}}
+@media print{body{background:#fff;color:#111}.wrap{max-width:none;padding:0}.hero,.panel,.metric{background:#fff;color:#111;border:1px solid #bbb;break-inside:avoid}.sub,.field label,.metric small,.note,th{color:#444}input,select{border:0;color:#111;background:#fff;padding:2px}.actions,.no-print{display:none!important}.metric strong{color:#111}table{min-width:0}th,td{border-color:#ccc}}
+</style></head>
+<body><main class="wrap">
+<section class="hero">
+<h1>Υπολογιστής Νυχτερινών – Κυριακών – Αργιών</h1>
+<div class="sub">Επικουρικό προσωπικό ΔΕ Νοσηλευτών · Υπολογισμός πρόσθετης αποζημίωσης βάσει των κανόνων που έδωσες.</div>
+</section>
+<section class="panel">
+<h2 style="margin:0 0 14px">Μισθολογικά στοιχεία</h2>
+<div class="grid">
+<div class="field"><label>Βασικός μικτός μισθός (€)</label><input id="salary" type="number" min="0" step=".01" value="1118"></div>
+<div class="field"><label>Μισθολογικό κλιμάκιο</label><input id="mk" type="text" value="ΔΕ ΜΚ 3"></div>
+<div class="field"><label>Παρακράτηση φόρου (%)</label><input id="tax" type="number" min="0" max="100" step=".1" value="20"></div>
+<div class="field"><label>Μήνας υπολογισμού</label><input id="month" type="month"></div>
+</div>
+<p class="note">Ωρομίσθιο = βασικός μισθός ÷ 280. Η φορολογική παρακράτηση 20% είναι αρχική παραδοχή από το εκκαθαριστικό που έστειλες και αλλάζει από το πεδίο. Δεν αφαιρείται ασφαλιστική εισφορά από τις πρόσθετες αποζημιώσεις στον παρόντα υπολογισμό, επειδή δεν εμφανίζεται στο συγκεκριμένο δείγμα.</p>
+</section>
+<section class="panel">
+<h2 style="margin:0 0 12px">Ημερολόγιο βαρδιών</h2>
+<div class="toolbar no-print" style="margin-bottom:12px">
+<div class="field"><label>Προσθήκη / αλλαγή επίσημης αργίας</label><input id="customDate" type="date"></div>
+<div class="field"><label>Περιγραφή αργίας (προαιρετικά)</label><input id="customName" placeholder="π.χ. Τοπική αργία"></div>
+<button id="addHoliday">Προσθήκη αργίας</button>
+</div>
+<div class="tablewrap"><table><thead><tr><th>Ημερομηνία</th><th>Ημέρα</th><th>Βάρδια</th><th>Αργία</th><th class="num">Νυχτ. ώρες 60%</th><th class="num">Ώρες 75%</th><th class="num">Μικτά €</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="note" style="margin-top:10px">Επίλεξε «Ρεπό» για ημέρες χωρίς βάρδια. Οι Κυριακές αναγνωρίζονται αυτόματα. Οι επίσημες αργίες περιλαμβάνουν βασικές πανελλαδικές αργίες και κινητές ορθόδοξες εορτές· μπορείς να προσθέσεις ή να αφαιρέσεις αργία για τον συγκεκριμένο μήνα.</div>
+</section>
+<section class="panel">
+<h2 style="margin:0 0 12px">Σύνοψη μήνα</h2>
+<div class="metrics">
+<div class="metric"><small>Ωρομίσθιο</small><strong id="hourly">3,9929 €</strong></div>
+<div class="metric"><small>Σύνολο μικτών</small><strong id="gross">0,00 €</strong></div>
+<div class="metric"><small>Παρακράτηση φόρου</small><strong id="taxval">0,00 €</strong></div>
+<div class="metric"><small>Εκτιμώμενα καθαρά</small><strong id="net" style="color:var(--good)">0,00 €</strong></div>
+</div>
+<div style="margin-top:14px">
+<div class="totals"><span>Νυχτερινές ώρες καθημερινών (60%)</span><strong id="nHours">0</strong></div>
+<div class="totals"><span>Ώρες Κυριακών / αργιών (75%)</span><strong id="hHours">0</strong></div>
+<div class="totals"><span>Μικτά από νυχτερινά 60%</span><strong id="nGross">0,00 €</strong></div>
+<div class="totals"><span>Μικτά από Κυριακές / αργίες 75%</span><strong id="hGross">0,00 €</strong></div>
+</div>
+<div class="actions no-print" style="margin-top:15px"><button id="print">Εκτύπωση</button><button class="secondary" id="clear">Καθαρισμός βαρδιών</button></div>
+</section>
+<section class="panel">
+<h3 style="margin-top:0">Κανόνες υπολογισμού που εφαρμόζονται</h3>
+<ul class="note">
+<li>Ωρομίσθιο: βασικός μισθός / 280.</li>
+<li>Νυχτερινή καθημερινής 22:00–06:00: 60% του ωρομισθίου.</li>
+<li>Κυριακή και αργία: 75% του ωρομισθίου.</li>
+<li>Απόγευμα καθημερινής 15:00–23:00: 1 ώρα στο 60%.</li>
+<li>Νύχτα Δευτέρα–Παρασκευή 23:00–07:00: 7 ώρες στο 60%.</li>
+<li>Νύχτα Σαββάτου ή παραμονής αργίας 23:00–07:00: 1 ώρα στο 60% και 7 ώρες στο 75%.</li>
+<li>Πρωί/απόγευμα Κυριακής ή αργίας: 8 ώρες στο 75%.</li>
+<li>Νύχτα Κυριακής ή αργίας 23:00–07:00: 1 ώρα στο 75% και 6 ώρες στο 60%.</li>
+</ul>
+<p class="note">Το πρόγραμμα υπολογίζει πρόσθετες αποζημιώσεις, όχι ολόκληρο τον μισθό. Οι κανόνες αποτυπώνουν το κείμενο που παρέθεσες. Ειδικές τοπικές αργίες, διαφορετική υπηρεσιακή πρακτική, υπερωρίες και τυχόν μεταβολές νομοθεσίας χρειάζονται ξεχωριστό έλεγχο.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('el-GR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt4=n=>Number(n||0).toLocaleString('el-GR',{minimumFractionDigits:4,maximumFractionDigits:4});
+let holidays={};
+function easterDate(y){ // Orthodox Easter, Gregorian date
+ const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7;
+ const m=Math.floor((d+e+114)/31),day=((d+e+114)%31)+1;
+ const julian=new Date(Date.UTC(y,m-1,day));
+ julian.setUTCDate(julian.getUTCDate()+13);
+ return julian;
+}
+function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function addDays(d,n){let x=new Date(d);x.setDate(x.getDate()+n);return x}
+function fixedHolidays(y){let h={};
+ const add=(m,d,n)=>h[`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`]=n;
+ [[1,1,'Πρωτοχρονιά'],[1,6,'Θεοφάνεια'],[3,25,'25η Μαρτίου'],[5,1,'Πρωτομαγιά'],[8,15,'Κοίμηση Θεοτόκου'],[10,28,'28η Οκτωβρίου'],[12,25,'Χριστούγεννα'],[12,26,'Σύναξη Θεοτόκου']].forEach(x=>add(...x));
+ let e=easterDate(y);h[dateKey(addDays(e,-48))]='Καθαρά Δευτέρα';h[dateKey(addDays(e,-2))]='Μεγάλη Παρασκευή';h[dateKey(e)]='Κυριακή Πάσχα';h[dateKey(addDays(e,1))]='Δευτέρα Πάσχα';h[dateKey(addDays(e,50))]='Αγίου Πνεύματος';
+ return h;
+}
+function holidayMap(y){return {...fixedHolidays(y),...holidays}}
+function render(){
+ let val=$('month').value;if(!val)return;
+ let [y,m]=val.split('-').map(Number),days=new Date(y,m,0).getDate(),hm=holidayMap(y),body=$('rows');body.innerHTML='';
+ for(let day=1;day<=days;day++){
+  let d=new Date(y,m-1,day),key=dateKey(d),dow=d.getDay(),isSun=dow===0,isHol=!!hm[key],wd=['Κυριακή','Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο'][dow];
+  let tr=document.createElement('tr');tr.dataset.date=key;
+  let holidayCell=document.createElement('td');let cb=document.createElement('input');cb.type='checkbox';cb.className='holiday';cb.checked=isHol;cb.title='Σήμανση ως αργία';cb.addEventListener('change',()=>{if(cb.checked)holidays[key]=holidays[key]||'Αργία (χειροκίνητη)';else delete holidays[key];calculate()});holidayCell.append(cb);holidayCell.append(' '+(hm[key]|| (isSun?'Κυριακή':'')));
+  tr.innerHTML=`<td>${day}/${String(m).padStart(2,'0')}/${y}</td><td>${wd}</td><td><select class="shift"><option value="off">Ρεπό</option><option value="morning">Πρωί 07–15</option><option value="evening">Απόγευμα 15–23</option><option value="night">Νύχτα 23–07</option></select></td>`;
+  tr.append(holidayCell);tr.insertAdjacentHTML('beforeend','<td class="num nh">0</td><td class="num hh">0</td><td class="num amount">0,00</td>');
+  body.append(tr);
+  tr.querySelector('.shift').addEventListener('change',calculate);
+ }
+ calculate();
+}
+function calculate(){
+ let salary=Math.max(0,Number($('salary').value)||0),hourly=salary/280,tax=Math.min(100,Math.max(0,Number($('tax').value)||0))/100;
+ let nH=0,hH=0,nG=0,hG=0;
+ const [y,m]=($('month').value||'2026-01').split('-').map(Number),hm=holidayMap(y);
+ [...$('rows').children].forEach(tr=>{
+  let key=tr.dataset.date,day=new Date(y,m-1,Number(key.slice(-2))),dow=day.getDay(),shift=tr.querySelector('.shift').value;
+  let holiday=!!hm[key]||dow===0;
+  let n=0,h=0;
+  if(shift==='evening'){if(holiday)h=8;else n=1}
+  if(shift==='morning'){if(holiday)h=8}
+  if(shift==='night'){
+   let next=addDays(day,1),nextKey=dateKey(next),eveHoliday=!!hm[nextKey]||next.getDay()===0;
+   if(holiday){h=1;n=6}
+   else if(dow===6||eveHoliday){n=1;h=7}
+   else {n=7}
+  }
+  let amount=hourly*(n*.60+h*.75);
+  tr.querySelector('.nh').textContent=n;tr.querySelector('.hh').textContent=h;tr.querySelector('.amount').textContent=fmt(amount);
+  nH+=n;hH+=h;nG+=hourly*n*.60;hG+=hourly*h*.75;
+ });
+ let gross=nG+hG,taxAmt=gross*tax,net=gross-taxAmt;
+ $('hourly').textContent=fmt4(hourly)+' €';$('gross').textContent=fmt(gross)+' €';$('taxval').textContent=fmt(taxAmt)+' €';$('net').textContent=fmt(net)+' €';
+ $('nHours').textContent=nH;$('hHours').textContent=hH;$('nGross').textContent=fmt(nG)+' €';$('hGross').textContent=fmt(hG)+' €';
+}
+$('month').value=new Date().toISOString().slice(0,7);
+$('month').addEventListener('change',()=>{holidays={};render()});
+['salary','tax'].forEach(id=>$(id).addEventListener('input',calculate));
+$('addHoliday').addEventListener('click',()=>{let d=$('customDate').value;if(!d)return alert('Επίλεξε ημερομηνία αργίας.');holidays[d]=$('customName').value.trim()||'Αργία (χειροκίνητη)';if(d.slice(0,7)===$('month').value)render();$('customDate').value='';$('customName').value=''});
+$('print').addEventListener('click',()=>window.print());
+$('clear').addEventListener('click',()=>{document.querySelectorAll('.shift').forEach(s=>s.value='off');calculate()});
+render();
+</script></body></html>

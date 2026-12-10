@@ -5,7 +5,7 @@
 <title>Υπολογιστής Νυχτερινών & Αργιών ΔΕ Νοσηλευτών – v2</title>
 <style>
 :root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--line:#2c3d56;--txt:#edf4ff;--muted:#a9bad0;--accent:#39d5c5;--blue:#6ca8ff;--good:#5be0a1}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#09111e,#101d30);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#20364d;color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding-bottom:20px}
 .wrap{max-width:1100px;margin:auto;padding:20px}.hero{padding:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(120deg,#172943,#122034);margin-bottom:16px}
 h1{font-size:clamp(22px,4vw,32px);margin:0 0 7px}.sub{color:var(--muted);line-height:1.5}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:13px;color:var(--muted)}
@@ -13,12 +13,121 @@ input,select,button{font:inherit}input,select{width:100%;padding:11px 12px;borde
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{background:var(--panel2);border:1px solid var(--line);padding:14px;border-radius:13px}.metric small{display:block;color:var(--muted);margin-bottom:7px}.metric strong{font-size:clamp(19px,3vw,26px);font-variant-numeric:tabular-nums}
 .toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.toolbar .field{min-width:150px;flex:1}
 button{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);color:#06201e;font-weight:700;cursor:pointer}button.secondary{background:#263b57;color:var(--txt);border:1px solid var(--line)}button:hover{filter:brightness(1.08)}
-.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:720px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-size:12px;color:var(--muted);font-weight:600}td input,td select{padding:8px;font-size:14px}
+.tablewrap{overflow-x:auto}.calendar-head,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.calendar-head div{text-align:center;color:var(--muted);font-size:12px;font-weight:700;padding:8px 1px}.daycell{min-height:112px;background:#26364b;border:1px solid #3b506b;border-radius:7px;padding:6px;display:flex;flex-direction:column;gap:5px;min-width:0}.daycell.empty{background:transparent;border:0}.daycell.sun{border-color:#e05b68}.daycell.holiday{box-shadow:inset 0 0 0 2px #e05b68}.daynum{font-size:18px;font-weight:800;display:flex;justify-content:space-between;align-items:center}.dayname{font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.daycell select{padding:6px 3px;font-size:12px;background:#0d1727}.daycell .calc{font-size:11px;color:#b9c9dc;line-height:1.35}.daycell .calc strong{color:#fff}.shift-off{background:#26364b}.shift-morning{background:#f4c9df;color:#16121a}.shift-evening{background:#f39a7a;color:#1b1715}.shift-night{background:#343e59;color:#fff}.shift-holiday{background:#ed1c2a;color:#fff}.shift-custom{background:#63c9ec;color:#071b25}
+@media(max-width:600px){.daycell{min-height:105px;padding:5px;gap:3px}.daynum{font-size:15px}.shiftmark{font-size:18px;min-height:34px;padding:4px 0}.daycell .calc{font-size:9px}.calendar-head div{font-size:10px}.shift-dock{margin:10px 0;padding:9px;border-width:6px}.shift-choice{min-height:58px;font-size:13px;border-radius:13px}}
 .num{text-align:right;font-variant-numeric:tabular-nums}.tag{display:inline-block;padding:3px 7px;border-radius:7px;background:#203d52;color:#a8f4e7;font-size:11px}
 .note{font-size:12px;color:var(--muted);line-height:1.5}.totals{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.totals:last-child{border:0}
-.actions{display:flex;gap:8px;flex-wrap:wrap}.holiday{accent-color:var(--accent);width:18px;height:18px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.shift-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.shift-choice{padding:11px 5px;background:#26364b;color:#fff;border:2px solid #3b506b;border-radius:9px;font-size:12px}.shift-choice[data-shift="morning"]{background:#f4c9df;color:#17121a}.shift-choice[data-shift="evening"]{background:#f39a7a;color:#17121a}.shift-choice[data-shift="night"]{background:#343e59;color:#fff}.shift-choice[data-shift="off"]{background:#ed1c2a;color:#fff}.shift-choice.active{outline:3px solid #ffd43b;outline-offset:1px}.holiday{accent-color:var(--accent);width:18px;height:18px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.metrics{grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}.panel{padding:13px}}
 @media print{body{background:#fff;color:#111}.wrap{max-width:none;padding:0}.hero,.panel,.metric{background:#fff;color:#111;border:1px solid #bbb;break-inside:avoid}.sub,.field label,.metric small,.note,th{color:#444}input,select{border:0;color:#111;background:#fff;padding:2px}.actions,.no-print{display:none!important}.metric strong{color:#111}table{min-width:0}th,td{border-color:#ccc}}
+
+/* V10: clearer shift and holiday palette, stronger mobile typography */
+.daycell{
+  min-height:122px!important;
+  padding:7px 6px!important;
+  gap:5px!important;
+  border:1px solid #718096!important;
+  border-radius:11px!important;
+  color:#172033!important;
+  overflow:hidden!important;
+}
+.daycell.weekend:not(.shift-morning):not(.shift-evening):not(.shift-night):not(.shift-holiday){
+  background:#c7cdd5!important;
+  color:#172033!important;
+}
+.daycell.shift-off{
+  background:#c7cdd5!important;
+  color:#172033!important;
+  border:1px solid #929eac!important;
+}
+.daycell.shift-morning{
+  background:#f3c6df!important;
+  color:#241321!important;
+  border:1px solid #d88bb9!important;
+}
+.daycell.shift-evening{
+  background:#f39a72!important;
+  color:#24160f!important;
+  border:1px solid #d76b43!important;
+}
+.daycell.shift-night{
+  background:#6550a4!important;
+  color:#ffffff!important;
+  border:1px solid #9a87dc!important;
+}
+.daycell.shift-holiday{
+  background:#c62838!important;
+  color:#ffffff!important;
+  border:2px solid #ff8791!important;
+  box-shadow:inset 0 0 0 1px #ffffff22!important;
+}
+.daycell .daynum{
+  font-size:20px!important;
+  line-height:1.15!important;
+  color:inherit!important;
+  font-weight:850!important;
+}
+.daycell .dayname{
+  font-size:12px!important;
+  line-height:1.2!important;
+  color:inherit!important;
+  opacity:.88!important;
+}
+.daycell .shiftmark{
+  min-height:34px!important;
+  padding:3px 0!important;
+  font-size:23px!important;
+  line-height:1.1!important;
+  font-weight:900!important;
+  color:inherit!important;
+}
+.daycell .holiday-label{
+  display:block;
+  max-width:100%;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  font-size:10px!important;
+  line-height:1.15!important;
+  padding:3px 4px!important;
+  border-radius:5px!important;
+  background:#fff!important;
+  color:#9d1727!important;
+  font-weight:800!important;
+}
+.daycell .calc{
+  color:inherit!important;
+  opacity:1!important;
+  font-size:11px!important;
+  line-height:1.35!important;
+  font-weight:600!important;
+  overflow-wrap:anywhere!important;
+}
+.daycell .calc strong{color:inherit!important;font-size:12px!important;font-weight:900!important}
+.shift-choice[data-shift="off"]{
+  background:#929eac!important;
+  color:#172033!important;
+  border:2px solid #d4dbe3!important;
+}
+.shift-choice[data-shift="night"]{
+  background:#6550a4!important;
+  color:#ffffff!important;
+  border:2px solid #9a87dc!important;
+}
+.shift-choice[data-shift="morning"]{background:#f3c6df!important;color:#241321!important}
+.shift-choice[data-shift="evening"]{background:#f39a72!important;color:#24160f!important}
+.shift-choice{font-size:14px!important;font-weight:850!important;min-height:60px!important}
+.calendar-head div{font-size:13px!important;font-weight:850!important;color:#ffffff!important}
+@media(max-width:600px){
+ .daycell{min-height:118px!important;padding:5px 4px!important;gap:4px!important}
+ .daycell .daynum{font-size:18px!important}
+ .daycell .dayname{font-size:11px!important}
+ .daycell .shiftmark{font-size:21px!important;min-height:30px!important}
+ .daycell .holiday-label{font-size:9px!important}
+ .daycell .calc{font-size:10px!important;line-height:1.3!important}
+ .daycell .calc strong{font-size:11px!important}
+ .calendar-head div{font-size:11px!important}
+}
+
 </style></head>
 <body><main class="wrap">
 <section class="hero">
@@ -35,15 +144,29 @@ button{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);co
 </div>
 <p class="note"><strong>Αποθήκευση:</strong> Οι βάρδιες κάθε μήνα, οι αργίες και οι μισθολογικές ρυθμίσεις αποθηκεύονται αυτόματα στη συγκεκριμένη συσκευή και στον ίδιο browser. Ωρομίσθιο = βασικός μισθός ÷ 280. Η φορολογική παρακράτηση 20% είναι αρχική παραδοχή από το εκκαθαριστικό που έστειλες και αλλάζει από το πεδίο. Δεν αφαιρείται ασφαλιστική εισφορά από τις πρόσθετες αποζημιώσεις στον παρόντα υπολογισμό, επειδή δεν εμφανίζεται στο συγκεκριμένο δείγμα.</p>
 </section>
-<section class="panel">
-<h2 style="margin:0 0 12px">Ημερολόγιο βαρδιών</h2>
-<div class="toolbar no-print" style="margin-bottom:12px">
+
+</div>
+<section class="panel calendar-panel">
+<h2 style="margin:0 0 12px;color:#192432">Ημερολόγιο βαρδιών</h2>
+<div class="no-print" style="margin-bottom:14px">
+<div class="toolbar" style="margin-top:12px">
 <div class="field"><label>Προσθήκη / αλλαγή επίσημης αργίας</label><input id="customDate" type="date"></div>
-<div class="field"><label>Περιγραφή αργίας (προαιρετικά)</label><input id="customName" placeholder="π.χ. Τοπική αργία"></div>
+<div class="field"><label>Περιγραφή αργίας</label><input id="customName" placeholder="π.χ. Τοπική αργία"></div>
 <button id="addHoliday">Προσθήκη αργίας</button>
 </div>
-<div class="tablewrap"><table><thead><tr><th>Ημερομηνία</th><th>Ημέρα</th><th>Βάρδια</th><th>Αργία</th><th class="num">Νυχτ. ώρες 60%</th><th class="num">Ώρες 75%</th><th class="num">Μικτά €</th></tr></thead><tbody id="rows"></tbody></table></div>
-<div class="note" style="margin-top:10px">Επίλεξε «Ρεπό» για ημέρες χωρίς βάρδια. Οι Κυριακές αναγνωρίζονται αυτόματα. Οι επίσημες αργίες περιλαμβάνουν βασικές πανελλαδικές αργίες και κινητές ορθόδοξες εορτές· μπορείς να προσθέσεις ή να αφαιρέσεις αργία για τον συγκεκριμένο μήνα.</div>
+<div id="selectedShiftLabel" class="note" style="margin-top:7px">Επιλεγμένη βάρδια: ΝΥΧΤΑ</div>
+</div>
+<div class="shift-dock no-print">
+<div id="shiftButtons" class="shift-buttons" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+<button type="button" class="shift-choice" data-shift="morning">ΠΡΩΙ</button>
+<button type="button" class="shift-choice" data-shift="evening">ΑΠΟΓΕΥΜΑ</button>
+<button type="button" class="shift-choice" data-shift="night">ΝΥΧΤΑ</button>
+<button type="button" class="shift-choice" data-shift="off">ΡΕΠΟ</button>
+</div>
+<div style="text-align:right;color:#555;font-size:10px;font-weight:700;margin:5px 5px 0">Επίλεξε μία από τις τέσσερις βάρδιες του νοσοκομείου και πάτησε την ημέρα</div>
+<div class="calendar-head"><div>ΔΕΥ</div><div>ΤΡΙ</div><div>ΤΕΤ</div><div>ΠΕΜ</div><div>ΠΑΡ</div><div>ΣΑΒ</div><div>ΚΥΡ</div></div>
+<div id="rows" class="calendar-grid"></div>
+<div class="note" style="margin-top:10px">Πρώτα επίλεξε ένα κουμπί βάρδιας και μετά πάτησε τις ημερομηνίες που θέλεις. Πάτησε ξανά «ΡΕΠΟ» για να καθαρίσεις μια ημέρα. Οι Κυριακές αναγνωρίζονται αυτόματα. Οι επίσημες αργίες περιλαμβάνουν βασικές πανελλαδικές αργίες και κινητές ορθόδοξες εορτές· μπορείς να προσθέσεις ή να αφαιρέσεις αργία για τον συγκεκριμένο μήνα.</div>
 </section>
 <section class="panel">
 <h2 style="margin:0 0 12px">Σύνοψη μήνα</h2>
@@ -86,6 +209,8 @@ button{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);co
 <p class="note">Το πρόγραμμα υπολογίζει πρόσθετες αποζημιώσεις, όχι ολόκληρο τον μισθό. Οι κανόνες αποτυπώνουν το κείμενο που παρέθεσες. Ειδικές τοπικές αργίες, διαφορετική υπηρεσιακή πρακτική, υπερωρίες και τυχόν μεταβολές νομοθεσίας χρειάζονται ξεχωριστό έλεγχο.</p>
 </section>
 </main>
+
+
 <script>
 const $=id=>document.getElementById(id);
 const fmt=n=>Number(n||0).toLocaleString('el-GR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -127,26 +252,47 @@ function fixedHolidays(y){let h={};
  return h;
 }
 function holidayMap(y){return {...fixedHolidays(y),...holidays}}
+let activeShift='night';
+function updateShiftButtons(){
+ document.querySelectorAll('.shift-choice').forEach(b=>b.classList.toggle('active',b.dataset.shift===activeShift));
+ const names={morning:'ΠΡΩΙ',evening:'ΑΠΟΓΕΥΜΑ',night:'ΝΥΧΤΑ',off:'ΡΕΠΟ'};
+ $('selectedShiftLabel').textContent='Επιλεγμένη βάρδια: '+names[activeShift]+' · Πάτησε ημερομηνία για καταχώριση.';
+}
 function render(){
  let val=$('month').value;if(!val)return;
- holidays={...(savedData.holidays||{})};let [y,m]=val.split('-').map(Number),days=new Date(y,m,0).getDate(),hm=holidayMap(y),body=$('rows');body.innerHTML='';
+ holidays={...(savedData.holidays||{})};
+ let [y,m]=val.split('-').map(Number),days=new Date(y,m,0).getDate(),hm=holidayMap(y),body=$('rows');body.innerHTML='';
+ let first=new Date(y,m-1,1).getDay(),offset=(first+6)%7;
+ for(let i=0;i<offset;i++){let blank=document.createElement('div');blank.className='daycell empty';body.append(blank);}
  for(let day=1;day<=days;day++){
-  let d=new Date(y,m-1,day),key=dateKey(d),dow=d.getDay(),isSun=dow===0,isHol=!!hm[key],wd=['Κυριακή','Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο'][dow];
-  let tr=document.createElement('tr');tr.dataset.date=key;
-  let holidayCell=document.createElement('td');let cb=document.createElement('input');cb.type='checkbox';cb.className='holiday';cb.checked=isHol;cb.title='Σήμανση ως αργία';cb.addEventListener('change',()=>{if(cb.checked)holidays[key]=holidays[key]||'Αργία (χειροκίνητη)';else delete holidays[key];calculate()});holidayCell.append(cb);holidayCell.append(' '+(hm[key]|| (isSun?'Κυριακή':'')));
-  tr.innerHTML=`<td>${day}/${String(m).padStart(2,'0')}/${y}</td><td>${wd}</td><td><select class="shift"><option value="off">Ρεπό</option><option value="morning">Πρωί 07–15</option><option value="evening">Απόγευμα 15–23</option><option value="night">Νύχτα 23–07</option></select></td>`;
-  tr.append(holidayCell);tr.insertAdjacentHTML('beforeend','<td class="num nh">0</td><td class="num hh">0</td><td class="num amount">0,00</td>');
-  body.append(tr);
-  tr.querySelector('.shift').addEventListener('change',calculate);
+  let d=new Date(y,m-1,day),key=dateKey(d),dow=d.getDay(),isSun=dow===0,isHol=!!hm[key],wd=['Κυρ','Δευ','Τρι','Τετ','Πεμ','Παρ','Σαβ'][dow];
+  let cell=document.createElement('div');cell.className='daycell'+((dow===0||dow===6)?' weekend':'');cell.dataset.date=key;
+  let shift=(savedData.months[val]?.shifts||{})[key]||'off';
+  let holidayLabel=hm[key]||(isSun?'Κυριακή':'');
+  let dateLine=document.createElement('div');dateLine.className='daynum';dateLine.textContent=day;
+  let dayLine=document.createElement('div');dayLine.className='dayname';dayLine.textContent=wd;
+  let mark=document.createElement('div');mark.className='shiftmark';
+  mark.textContent=({off:'Ρ',morning:'Π',evening:'Α',night:'Ν'})[shift]||'';
+  let hol=document.createElement('div');hol.className='holiday-label';hol.textContent=holidayLabel||'';
+  hol.style.display=holidayLabel?'block':'none';
+  let calc=document.createElement('div');calc.className='calc';calc.innerHTML='Ν: <strong class="nh">0</strong> · 75%: <strong class="hh">0</strong>';
+  cell.append(dateLine,dayLine,mark,hol,calc);body.append(cell);
+  cell.addEventListener('click',()=>{
+   const saved=savedData.months[val]?.shifts||{};
+   if(saved[key]===activeShift) delete saved[key];
+   else saved[key]=activeShift;
+   savedData.months[val]={shifts:saved};
+   calculate();
+  });
  }
- loadMonth(val);calculate();
+ calculate();updateShiftButtons();
 }
 function calculate(){
  let salary=Math.max(0,Number($('salary').value)||0),hourly=salary/280,tax=Math.min(100,Math.max(0,Number($('tax').value)||0))/100;
  let nH=0,hH=0,nG=0,hG=0;
  const [y,m]=($('month').value||'2026-01').split('-').map(Number),hm=holidayMap(y);
- [...$('rows').children].forEach(tr=>{
-  let key=tr.dataset.date,day=new Date(y,m-1,Number(key.slice(-2))),dow=day.getDay(),shift=tr.querySelector('.shift').value;
+ [...$('rows').children].filter(cell=>cell.dataset.date).forEach(cell=>{
+  let key=cell.dataset.date,day=new Date(y,m-1,Number(key.slice(-2))),dow=day.getDay(),shift=(savedData.months[$('month').value]?.shifts||{})[key]||'off';
   let holiday=!!hm[key]||dow===0;
   let n=0,h=0;
   if(shift==='evening'){if(holiday)h=8;else n=1}
@@ -158,14 +304,17 @@ function calculate(){
    else {n=7}
   }
   let amount=hourly*(n*.60+h*.75);
-  tr.querySelector('.nh').textContent=n;tr.querySelector('.hh').textContent=h;tr.querySelector('.amount').textContent=fmt(amount);
+  cell.classList.remove('shift-off','shift-morning','shift-evening','shift-night','shift-holiday');
+  cell.classList.add('shift-'+shift);if(holiday)cell.classList.add('shift-holiday');
+  cell.querySelector('.shiftmark').textContent=({off:'Ρ',morning:'Π',evening:'Α',night:'Ν'})[shift]||'';
+  cell.querySelector('.nh').textContent=n;cell.querySelector('.hh').textContent=h;
   nH+=n;hH+=h;nG+=hourly*n*.60;hG+=hourly*h*.75;
  });
  let gross=nG+hG,taxAmt=gross*tax,net=gross-taxAmt;
  $('hourly').textContent=fmt4(hourly)+' €';$('gross').textContent=fmt(gross)+' €';$('taxval').textContent=fmt(taxAmt)+' €';$('net').textContent=fmt(net)+' €';
  $('nHours').textContent=nH;$('hHours').textContent=hH;$('nGross').textContent=fmt(nG)+' €';$('hGross').textContent=fmt(hG)+' €';
  const month=$('month').value,shifts={};
- document.querySelectorAll('#rows tr').forEach(tr=>shifts[tr.dataset.date]=tr.querySelector('.shift').value);
+ document.querySelectorAll('#rows .daycell[data-date]').forEach(cell=>shifts[cell.dataset.date]=(savedData.months[month]?.shifts||{})[cell.dataset.date]||'off');
  savedData.months[month]={shifts};
  persist();
 }
@@ -177,7 +326,7 @@ $('month').addEventListener('change',()=>render());
 ['salary','tax','mk'].forEach(id=>$(id).addEventListener('input',calculate));
 $('addHoliday').addEventListener('click',()=>{let d=$('customDate').value;if(!d)return alert('Επίλεξε ημερομηνία αργίας.');holidays[d]=$('customName').value.trim()||'Αργία (χειροκίνητη)';if(d.slice(0,7)===$('month').value)render();$('customDate').value='';$('customName').value=''});
 $('print').addEventListener('click',()=>window.print());
-$('clear').addEventListener('click',()=>{if(!confirm('Να καθαριστούν οι βάρδιες μόνο του μήνα που εμφανίζεται;'))return;document.querySelectorAll('.shift').forEach(s=>s.value='off');calculate()});
+$('clear').addEventListener('click',()=>{if(!confirm('Να καθαριστούν οι βάρδιες μόνο του μήνα που εμφανίζεται;'))return;Object.keys(savedData.months[$('month').value]?.shifts||{}).forEach(k=>savedData.months[$('month').value].shifts[k]='off');render()});
 $('backup').addEventListener('click',()=>{
  try{
   // Συγχρονισμός των τρεχουσών τιμών πριν από την εξαγωγή.
@@ -207,5 +356,6 @@ $('restoreFile').addEventListener('change',async ev=>{
  }catch(e){$('backupStatus').textContent='Σφάλμα: το αρχείο δεν είναι έγκυρο ή δεν μπορεί να διαβαστεί.';}
  finally{ev.target.value='';}
 });
+document.querySelectorAll('.shift-choice').forEach(b=>b.addEventListener('click',()=>{activeShift=b.dataset.shift;updateShiftButtons()}));
 render();
 </script></body></html>

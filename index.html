@@ -263,6 +263,9 @@ button{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);co
   }
 }
 
+
+.carry-note{display:inline-block;margin-top:3px;padding:2px 3px;border-radius:4px;background:#fff2b3;color:#4b3500!important;font-size:9px;font-weight:800;line-height:1.2}
+
 </style></head>
 <body><main class="wrap">
 <section class="hero">
@@ -342,7 +345,7 @@ button{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);co
 <li>Πρωί/απόγευμα Κυριακής ή αργίας: 8 ώρες στο 75%.</li>
 <li>Νύχτα Κυριακής ή αργίας 23:00–07:00: 1 ώρα στο 75% και 6 ώρες στο 60%.</li>
 </ul>
-<p class="note">Το πρόγραμμα υπολογίζει πρόσθετες αποζημιώσεις, όχι ολόκληρο τον μισθό. Οι κανόνες αποτυπώνουν το κείμενο που παρέθεσες. Ειδικές τοπικές αργίες, διαφορετική υπηρεσιακή πρακτική, υπερωρίες και τυχόν μεταβολές νομοθεσίας χρειάζονται ξεχωριστό έλεγχο.</p>
+<p class="note">Το πρόγραμμα υπολογίζει πρόσθετες αποζημιώσεις, όχι ολόκληρο τον μισθό. Οι νυχτερινές βάρδιες που περνούν σε επόμενη ημερομηνία επιμερίζονται στην πραγματική ημερομηνία κάθε ώρας, ακόμη και όταν αλλάζει ο μήνας. Οι κανόνες αποτυπώνουν το κείμενο που παρέθεσες. Ειδικές τοπικές αργίες, διαφορετική υπηρεσιακή πρακτική, υπερωρίες και τυχόν μεταβολές νομοθεσίας χρειάζονται ξεχωριστό έλεγχο.</p>
 </section>
 </main>
 
@@ -450,30 +453,83 @@ function render(){
 function calculate(){
  let salary=Math.max(0,Number($('salary').value)||0),hourly=salary/280,tax=Math.min(100,Math.max(0,Number($('tax').value)||0))/100;
  let nH=0,hH=0,nG=0,hG=0;
- const [y,m]=($('month').value||'2026-01').split('-').map(Number),hm=holidayMap(y);
- [...$('rows').children].filter(cell=>cell.dataset.date).forEach(cell=>{
-  let key=cell.dataset.date,day=new Date(y,m-1,Number(key.slice(-2))),dow=day.getDay(),shift=(savedData.months[$('month').value]?.shifts||{})[key]||'off';
-  let holiday=!!hm[key]||dow===0;
-  let n=0,h=0;
-  if(shift==='evening'){if(holiday)h=8;else n=1}
-  if(shift==='morning'){if(holiday)h=8}
-  if(shift==='night'){
-   let next=addDays(day,1),nextKey=dateKey(next),eveHoliday=!!hm[nextKey]||next.getDay()===0;
-   if(holiday){h=1;n=6}
-   else if(dow===6||eveHoliday){n=1;h=7}
-   else {n=7}
+ const month=$('month').value,[y,m]=month.split('-').map(Number);
+ const monthStart=new Date(y,m-1,1),monthEnd=new Date(y,m,0);
+ const daily={};
+ function ensureDay(d){
+  const k=dateKey(d);
+  if(!daily[k])daily[k]={n:0,h:0,carryN:0,carryH:0};
+  return daily[k];
+ }
+ function isSunOrHoliday(d){
+  const hm=holidayMap(d.getFullYear());
+  return d.getDay()===0||!!hm[dateKey(d)];
+ }
+ function addNightShift(startDate,isCarry=false){
+  const next=addDays(startDate,1);
+  const startKey=dateKey(startDate),nextKey=dateKey(next);
+  const startSpecial=isSunOrHoliday(startDate);
+  const nextSpecial=isSunOrHoliday(next);
+  const a=ensureDay(startDate),b=ensureDay(next);
+  if(startSpecial){
+   a.h+=1;
+   b.n+=6;
+   if(isCarry)b.n&& (b.carryN+=6);
+  }else if(startDate.getDay()===6||nextSpecial){
+   a.n+=1;
+   b.h+=7;
+   if(isCarry)b.carryH+=7;
+  }else{
+   a.n+=1;
+   b.n+=6;
+   if(isCarry)b.carryN+=6;
   }
-  let amount=hourly*(n*.60+h*.75);
-  cell.classList.remove('shift-off','shift-morning','shift-evening','shift-night','shift-holiday');
-  cell.classList.add('shift-'+shift);if(holiday)cell.classList.add('shift-holiday');
-  cell.querySelector('.shiftmark').textContent=({off:'Ρ',morning:'Π',evening:'Α',night:'Ν'})[shift]||'';
-  cell.querySelector('.nh').textContent=n;cell.querySelector('.hh').textContent=h;
-  nH+=n;hH+=h;nG+=hourly*n*.60;hG+=hourly*h*.75;
- });
+ }
+ // Include previous month's final night shift so its after-midnight hours
+ // are credited to the currently selected month.
+ const prevLast=new Date(y,m-1,0);
+ const prevMonthKey=dateKey(prevLast).slice(0,7);
+ const prevShift=savedData.months[prevMonthKey]?.shifts?.[dateKey(prevLast)]||'off';
+ if(prevShift==='night')addNightShift(prevLast,true);
+
+ // Process all shifts that start in the selected month.
+ for(let day=1;day<=monthEnd.getDate();day++){
+  const d=new Date(y,m-1,day),key=dateKey(d);
+  const shift=savedData.months[month]?.shifts?.[key]||'off';
+  const special=isSunOrHoliday(d),v=ensureDay(d);
+  if(shift==='evening'){
+   if(special)v.h+=8;
+   else v.n+=1;
+  }
+  if(shift==='morning'&&special)v.h+=8;
+  if(shift==='night')addNightShift(d,false);
+ }
+
+ // Sum only the hours whose actual calendar date falls in this month.
+ for(let day=1;day<=monthEnd.getDate();day++){
+  const d=new Date(y,m-1,day),key=dateKey(d),v=daily[key]||{n:0,h:0,carryN:0,carryH:0};
+  const cell=document.querySelector(`#rows .daycell[data-date="${key}"]`);
+  if(cell){
+   const shift=savedData.months[month]?.shifts?.[key]||'off';
+   cell.classList.remove('shift-off','shift-morning','shift-evening','shift-night','shift-holiday');
+   cell.classList.add('shift-'+shift);
+   if(isSunOrHoliday(d))cell.classList.add('shift-holiday');
+   cell.querySelector('.shiftmark').textContent=({off:'Ρ',morning:'Π',evening:'Α',night:'Ν'})[shift]||'';
+   cell.querySelector('.nh').textContent=v.n;
+   cell.querySelector('.hh').textContent=v.h;
+   const calc=cell.querySelector('.calc');
+   if(calc){
+    let carry='';
+    if(v.carryN||v.carryH)carry=`<br><span class="carry-note">Από προηγ. μήνα: ${v.carryN? v.carryN+' νύχτας':''}${v.carryN&&v.carryH?' · ':''}${v.carryH?v.carryH+' αργίας':''}</span>`;
+    calc.innerHTML=`Ν: <strong class="nh">${v.n}</strong> · 75%: <strong class="hh">${v.h}</strong>${carry}`;
+   }
+  }
+  nH+=v.n;hH+=v.h;nG+=hourly*v.n*.60;hG+=hourly*v.h*.75;
+ }
  let gross=nG+hG,taxAmt=gross*tax,net=gross-taxAmt;
  $('hourly').textContent=fmt4(hourly)+' €';$('gross').textContent=fmt(gross)+' €';$('taxval').textContent=fmt(taxAmt)+' €';$('net').textContent=fmt(net)+' €';
  $('nHours').textContent=nH;$('hHours').textContent=hH;$('nGross').textContent=fmt(nG)+' €';$('hGross').textContent=fmt(hG)+' €';
- const month=$('month').value,shifts={};
+ const shifts={};
  document.querySelectorAll('#rows .daycell[data-date]').forEach(cell=>shifts[cell.dataset.date]=(savedData.months[month]?.shifts||{})[cell.dataset.date]||'off');
  savedData.months[month]={shifts};
  persist();

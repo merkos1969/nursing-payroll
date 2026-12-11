@@ -137,12 +137,13 @@ button{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);co
 <section class="panel">
 <h2 style="margin:0 0 14px">Μισθολογικά στοιχεία</h2>
 <div class="grid">
-<div class="field"><label>Βασικός μικτός μισθός (€)</label><input id="salary" type="number" min="0" step=".01" value="1118"></div>
-<div class="field"><label>Μισθολογικό κλιμάκιο</label><input id="mk" type="text" value="ΔΕ ΜΚ 3"></div>
+<div class="field"><label>Κατηγορία εκπαίδευσης</label><select id="category"><option value="DE">ΔΕ</option><option value="TE">ΤΕ</option><option value="PE">ΠΕ</option></select></div>
+<div class="field"><label>Μισθολογικό κλιμάκιο</label><select id="mk"></select></div>
+<div class="field"><label>Βασικός μικτός μισθός (€) – αυτόματα</label><input id="salary" type="number" min="0" step=".01" value="1118" readonly></div>
 <div class="field"><label>Παρακράτηση φόρου (%)</label><input id="tax" type="number" min="0" max="100" step=".1" value="20"></div>
 <div class="field"><label>Μήνας υπολογισμού</label><input id="month" type="month"></div>
 </div>
-<p class="note"><strong>Αποθήκευση:</strong> Οι βάρδιες κάθε μήνα, οι αργίες και οι μισθολογικές ρυθμίσεις αποθηκεύονται αυτόματα στη συγκεκριμένη συσκευή και στον ίδιο browser. Ωρομίσθιο = βασικός μισθός ÷ 280. Η φορολογική παρακράτηση 20% είναι αρχική παραδοχή από το εκκαθαριστικό που έστειλες και αλλάζει από το πεδίο. Δεν αφαιρείται ασφαλιστική εισφορά από τις πρόσθετες αποζημιώσεις στον παρόντα υπολογισμό, επειδή δεν εμφανίζεται στο συγκεκριμένο δείγμα.</p>
+<p class="note">Οι βασικοί μισθοί συμπληρώνονται αυτόματα από τους πίνακες ενιαίου μισθολογίου που ισχύουν από 1/4/2026. ΔΕ: 13 ΜΚ · ΤΕ/ΠΕ: 19 ΜΚ. Επιβεβαίωσε ότι η συγκεκριμένη σχέση εργασίας υπάγεται σε αυτόν τον πίνακα.</p>\n<p class="note"><strong>Αποθήκευση:</strong> Οι βάρδιες κάθε μήνα, οι αργίες και οι μισθολογικές ρυθμίσεις αποθηκεύονται αυτόματα στη συγκεκριμένη συσκευή και στον ίδιο browser. Ωρομίσθιο = βασικός μισθός ÷ 280. Η φορολογική παρακράτηση 20% είναι αρχική παραδοχή από το εκκαθαριστικό που έστειλες και αλλάζει από το πεδίο. Δεν αφαιρείται ασφαλιστική εισφορά από τις πρόσθετες αποζημιώσεις στον παρόντα υπολογισμό, επειδή δεν εμφανίζεται στο συγκεκριμένο δείγμα.</p>
 </section>
 
 </div>
@@ -220,9 +221,33 @@ const STORAGE_KEY='nursingPayrollLocal_v2';
 let savedData={months:{},holidays:{},settings:{salary:'1118',mk:'ΔΕ ΜΚ 3',tax:'20'}};
 try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)savedData={...savedData,...JSON.parse(raw)};}catch(e){}
 let holidays={};
+const salaryTables={
+ DE:[998,1058,1118,1178,1238,1298,1358,1418,1478,1538,1598,1658,1718],
+ TE:[1177,1232,1287,1342,1397,1452,1507,1562,1617,1672,1727,1782,1837,1892,1947,2002,2057,2112,2167],
+ PE:[1232,1291,1350,1409,1468,1527,1586,1645,1704,1763,1822,1881,1940,1999,2058,2117,2176,2235,2294]
+};
+function updateSalaryFromScale(){
+ const cat=$('category').value;
+ const mk=Number($('mk').value)||1;
+ const amount=salaryTables[cat]?.[mk-1];
+ if(amount!==undefined)$('salary').value=amount;
+ persist();
+ calculate();
+}
+function populateMK(selected){
+ const cat=$('category').value;
+ const count=salaryTables[cat].length;
+ $('mk').innerHTML='';
+ for(let i=1;i<=count;i++){
+  const opt=document.createElement('option');
+  opt.value=String(i);opt.textContent='ΜΚ '+i;
+  $('mk').append(opt);
+ }
+ $('mk').value=String(Math.min(Math.max(1,Number(selected)||1),count));
+}
 function persist(){
  try{
-  savedData.settings={salary:$('salary').value,mk:$('mk').value,tax:$('tax').value};
+  savedData.settings={salary:$('salary').value,mk:$('mk').value,category:$('category').value,tax:$('tax').value};
   savedData.holidays=holidays;
   localStorage.setItem(STORAGE_KEY,JSON.stringify(savedData));
  }catch(e){console.warn('Δεν ήταν δυνατή η τοπική αποθήκευση',e);}
@@ -318,12 +343,18 @@ function calculate(){
  savedData.months[month]={shifts};
  persist();
 }
+$('category').value=savedData.settings.category??'DE';
+let savedMK=savedData.settings.mk??'3';
+if(typeof savedMK==='string'){const match=savedMK.match(/(\\d+)/);savedMK=match?match[1]:'3';}
+populateMK(savedMK);
 $('salary').value=savedData.settings.salary??'1118';
-$('mk').value=savedData.settings.mk??'ΔΕ ΜΚ 3';
 $('tax').value=savedData.settings.tax??'20';
+updateSalaryFromScale();
 $('month').value=new Date().toISOString().slice(0,7);
 $('month').addEventListener('change',()=>render());
-['salary','tax','mk'].forEach(id=>$(id).addEventListener('input',calculate));
+$('category').addEventListener('change',()=>{populateMK(1);updateSalaryFromScale()});
+$('mk').addEventListener('change',updateSalaryFromScale);
+$('tax').addEventListener('input',calculate);
 $('addHoliday').addEventListener('click',()=>{let d=$('customDate').value;if(!d)return alert('Επίλεξε ημερομηνία αργίας.');holidays[d]=$('customName').value.trim()||'Αργία (χειροκίνητη)';if(d.slice(0,7)===$('month').value)render();$('customDate').value='';$('customName').value=''});
 $('print').addEventListener('click',()=>window.print());
 $('clear').addEventListener('click',()=>{if(!confirm('Να καθαριστούν οι βάρδιες μόνο του μήνα που εμφανίζεται;'))return;Object.keys(savedData.months[$('month').value]?.shifts||{}).forEach(k=>savedData.months[$('month').value].shifts[k]='off');render()});
@@ -348,9 +379,9 @@ $('restoreFile').addEventListener('change',async ev=>{
   if(!incoming||typeof incoming!=='object'||!incoming.months||typeof incoming.months!=='object')
    throw new Error('Μη έγκυρο αρχείο αντιγράφου.');
   if(!confirm('Η επαναφορά θα αντικαταστήσει τα αποθηκευμένα δεδομένα αυτής της συσκευής. Συνέχεια;'))return;
-  savedData={months:incoming.months||{},holidays:incoming.holidays||{},settings:{salary:'1118',mk:'ΔΕ ΜΚ 3',tax:'20',...(incoming.settings||{})}};
+  savedData={months:incoming.months||{},holidays:incoming.holidays||{},settings:{salary:'1118',mk:'3',category:'DE',tax:'20',...(incoming.settings||{})}};
   localStorage.setItem(STORAGE_KEY,JSON.stringify(savedData));
-  $('salary').value=savedData.settings.salary;$('mk').value=savedData.settings.mk;$('tax').value=savedData.settings.tax;
+  $('category').value=savedData.settings.category||'DE';populateMK(savedData.settings.mk||3);updateSalaryFromScale();$('tax').value=savedData.settings.tax||'20';
   holidays={...savedData.holidays};render();
   $('backupStatus').textContent='Η επαναφορά ολοκληρώθηκε με επιτυχία.';
  }catch(e){$('backupStatus').textContent='Σφάλμα: το αρχείο δεν είναι έγκυρο ή δεν μπορεί να διαβαστεί.';}

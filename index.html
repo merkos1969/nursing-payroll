@@ -128,6 +128,39 @@ button{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);co
  .calendar-head div{font-size:11px!important}
 }
 
+
+/* V12: holidays split 50/50 with the selected shift color */
+.daycell.shift-holiday{
+  color:#ffffff!important;
+  border:2px solid #ff9aa3!important;
+  box-shadow:inset 0 0 0 1px #ffffff30!important;
+}
+.daycell.shift-holiday.shift-morning{
+  background:linear-gradient(90deg,#c62838 0 50%,#b85b91 50% 100%)!important;
+}
+.daycell.shift-holiday.shift-evening{
+  background:linear-gradient(90deg,#c62838 0 50%,#bd633d 50% 100%)!important;
+}
+.daycell.shift-holiday.shift-night{
+  background:linear-gradient(90deg,#c62838 0 50%,#6550a4 50% 100%)!important;
+}
+.daycell.shift-holiday.shift-off{
+  background:linear-gradient(90deg,#c62838 0 50%,#929eac 50% 100%)!important;
+}
+.daycell.shift-holiday .daynum,
+.daycell.shift-holiday .dayname,
+.daycell.shift-holiday .shiftmark,
+.daycell.shift-holiday .calc,
+.daycell.shift-holiday .calc strong{
+  color:#ffffff!important;
+  text-shadow:0 1px 2px #0008;
+}
+.daycell.shift-holiday .holiday-label{
+  background:#ffffff!important;
+  color:#a51d2d!important;
+  text-shadow:none!important;
+}
+
 </style></head>
 <body><main class="wrap">
 <section class="hero">
